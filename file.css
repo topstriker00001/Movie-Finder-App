@@ -66,8 +66,9 @@ h1 {
   max-width: 800px;
   margin-bottom: 1.5rem;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: center; 
 }
+
 
 input, select, button {
   font-family: inherit;

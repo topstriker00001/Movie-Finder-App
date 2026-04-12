@@ -8,8 +8,14 @@ const elements = {
   genreFilter: document.getElementById("genreFilter"),
   searchBtn: document.getElementById("searchBtn"),
   moviesContainer: document.getElementById("moviesContainer"),
-  statusMessage: document.getElementById("statusMessage")
+  statusMessage: document.getElementById("statusMessage"),
+  sorting:document.getElementById("sorting")
+
+  
+
+
 };
+
 
 // Application Initialization
 function initApp() {
@@ -46,6 +52,8 @@ async function handleSearch() {
     
     const detailedMovies = await fetchDetailedMovies(searchData.Search);
     const filteredMovies = filterMoviesByGenre(detailedMovies, selectedGenre);
+    const sortedMovies = sortMovies(filteredMovies, elements.sorting.value);
+
 
     if (filteredMovies.length === 0) {
       showStatus(`No movies found matching the genre "${selectedGenre}".`);
@@ -53,7 +61,7 @@ async function handleSearch() {
     }
 
     clearStatus();
-    renderMovies(filteredMovies);
+    renderMovies(sortedMovies);
 
   } catch (error) {
     console.error("Movie search error:", error);
@@ -70,9 +78,7 @@ async function fetchMoviesBySearch(query) {
   return response.json();
 }
 
-/**
- * Fetch complete details for a collection of movies concurrently
- */
+
 async function fetchDetailedMovies(movies) {
   const fetchPromises = movies.map(async (movie) => {
     const response = await fetch(`${BASE_URL}?apikey=${API_KEY}&i=${movie.imdbID}`);
@@ -97,17 +103,37 @@ function filterMoviesByGenre(movies, genre) {
     return movieGenres.includes(genre);
   });
 }
+function sortMovies(movies, option) {
+  if (!option) return movies;
 
-/**
- * Generate and inject HTML for the returned movies list
- */
+  return [...movies].sort((a, b) => {
+    if (option === "ascending") {
+      return parseInt(a.Year) - parseInt(b.Year);
+    }
+
+    if (option === "descending") {
+      return parseInt(b.Year) - parseInt(a.Year);
+    }
+
+    if (option === "rating") {
+      return parseFloat(b.imdbRating || 0) - parseFloat(a.imdbRating || 0);
+    }
+  });}
+
+
+
+
+
+
+
+
 function renderMovies(movies) {
   const htmlContent = movies.map(movie => {
     const posterUrl = movie.Poster !== "N/A" 
       ? movie.Poster 
       : 'https://placehold.co/300x450/1e293b/94a3b8?text=No+Poster';
     
-    // Create pills for up to 3 genres
+    
     const genreHtml = movie.Genre !== "N/A" 
       ? movie.Genre.split(',')
           .slice(0, 3)
